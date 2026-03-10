@@ -1,11 +1,12 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
-import { api, type FileSystemResponse, type FileItem } from "@shared/routes";
+import { api, type FileSystemResponse, type FileItem, type Drive } from "@shared/routes";
 import { z } from "zod";
 import fs from "fs/promises";
 import path from "path";
 import os from "os";
+import { execSync } from "child_process";
 
 async function getFileType(stat: any): Promise<FileItem['type']> {
   if (stat.isDirectory()) return "directory";
@@ -14,10 +15,55 @@ async function getFileType(stat: any): Promise<FileItem['type']> {
   return "unknown";
 }
 
+function getDrives(): Drive[] {
+  try {
+    const output = execSync("df -B1 2>/dev/null | tail -n +2").toString();
+    const drives: Drive[] = [];
+    
+    output.split('\n').forEach(line => {
+      if (!line.trim()) return;
+      const parts = line.trim().split(/\s+/);
+      if (parts.length >= 6) {
+        const filesystem = parts[0];
+        const totalSize = parseInt(parts[1], 10);
+        const usedSize = parseInt(parts[2], 10);
+        const availableSize = parseInt(parts[3], 10);
+        const mountPoint = parts[parts.length - 1];
+        
+        if (totalSize > 0 && mountPoint.startsWith('/')) {
+          drives.push({
+            name: filesystem.includes('/') ? filesystem.split('/').pop() || filesystem : filesystem,
+            path: mountPoint,
+            size: totalSize,
+            available: availableSize,
+            use: totalSize > 0 ? Math.round((usedSize / totalSize) * 100) : 0,
+          });
+        }
+      }
+    });
+    
+    return drives;
+  } catch (error) {
+    console.error('Error getting drives:', error);
+    return [];
+  }
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Drives Routes
+  app.get(api.drives.list.path, async (req, res) => {
+    try {
+      const drives = getDrives();
+      res.status(200).json(drives);
+    } catch (error) {
+      console.error('Error listing drives:', error);
+      res.status(500).json({ message: "Failed to get drives" });
+    }
+  });
+
   // File System Routes
   app.get(api.files.list.path, async (req, res) => {
     try {

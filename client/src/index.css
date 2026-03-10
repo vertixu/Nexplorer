@@ -118,6 +118,38 @@
     @apply bg-sidebar/70 backdrop-blur-2xl border-r border-border/50;
   }
 
+  /* Input Animation - Focus Effects */
+  input, textarea, [role="combobox"] {
+    @apply transition-all duration-300;
+  }
+
+  input:focus, textarea:focus {
+    animation: inputGlow 0.3s ease-out;
+  }
+
+  @keyframes inputGlow {
+    0% {
+      opacity: 0.95;
+      transform: scale(0.99);
+    }
+    50% {
+      transform: scale(1.001);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Smooth input transitions */
+  input::placeholder {
+    transition: color 0.3s ease;
+  }
+
+  input:focus::placeholder {
+    color: hsl(var(--muted-foreground) / 0.5);
+  }
+
   /* Custom Scrollbar - Minimalist */
   ::-webkit-scrollbar {
     width: 6px;

@@ -30,7 +30,25 @@ const fileSystemResponseSchema = z.object({
   items: z.array(fileItemSchema),
 });
 
+const driveSchema = z.object({
+  name: z.string(),
+  path: z.string(),
+  size: z.number(),
+  available: z.number(),
+  use: z.number(),
+});
+
 export const api = {
+  drives: {
+    list: {
+      method: "GET" as const,
+      path: "/api/drives" as const,
+      responses: {
+        200: z.array(driveSchema),
+        500: errorSchemas.internal,
+      },
+    },
+  },
   files: {
     list: {
       method: "GET" as const,
@@ -145,3 +163,4 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 
 export type FileItem = z.infer<typeof fileItemSchema>;
 export type FileSystemResponse = z.infer<typeof fileSystemResponseSchema>;
+export type Drive = z.infer<typeof driveSchema>;
