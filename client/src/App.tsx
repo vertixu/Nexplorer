@@ -4,13 +4,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import Explorer from "@/pages/Explorer";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={Explorer} />
+      {/* Route mapping /home or anything else back to explorer since path is managed via state/query */}
+      <Route path="/:rest*" component={Explorer} />
       <Route component={NotFound} />
     </Switch>
   );
