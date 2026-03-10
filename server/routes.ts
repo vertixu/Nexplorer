@@ -19,6 +19,10 @@ function getDrives(): Drive[] {
   try {
     const output = execSync("df -B1 2>/dev/null | tail -n +2").toString();
     const drives: Drive[] = [];
+    const isPhysicalDrive = (fs: string): boolean => {
+      // Only include actual physical block devices
+      return /^\/dev\/(sd|nvme|vd|mmcblk)/.test(fs);
+    };
     
     output.split('\n').forEach(line => {
       if (!line.trim()) return;
@@ -30,9 +34,12 @@ function getDrives(): Drive[] {
         const availableSize = parseInt(parts[3], 10);
         const mountPoint = parts[parts.length - 1];
         
-        if (totalSize > 0 && mountPoint.startsWith('/')) {
+        // Only include physical drives and user-accessible mount points
+        if (totalSize > 0 && mountPoint.startsWith('/') && 
+            (isPhysicalDrive(filesystem) || mountPoint === '/home' || mountPoint.startsWith('/mnt/') || mountPoint.startsWith('/media/'))) {
+          const shortName = filesystem.includes('/') ? filesystem.split('/').pop() || filesystem : filesystem;
           drives.push({
-            name: filesystem.includes('/') ? filesystem.split('/').pop() || filesystem : filesystem,
+            name: shortName,
             path: mountPoint,
             size: totalSize,
             available: availableSize,
@@ -42,7 +49,12 @@ function getDrives(): Drive[] {
       }
     });
     
-    return drives;
+    // Sort: main drives first (/home first if present)
+    return drives.sort((a, b) => {
+      if (a.path === '/home') return -1;
+      if (b.path === '/home') return 1;
+      return a.path.localeCompare(b.path);
+    });
   } catch (error) {
     console.error('Error getting drives:', error);
     return [];
