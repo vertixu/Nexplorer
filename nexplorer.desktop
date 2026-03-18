@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nexplorer
+Comment=A modern file manager built with Electron, React and TypeScript
+Exec=%EXEC_PATH%
+Icon=folder
+Categories=Utility;FileManager;
+StartupNotify=true
+Terminal=false
+MimeType=inode/directory;
