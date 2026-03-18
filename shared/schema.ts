@@ -9,6 +9,10 @@ export const settings = pgTable("settings", {
   theme: text("theme").notNull().default("system"), // light, dark, system
   defaultView: text("default_view").notNull().default("grid"), // grid, list
   showHiddenFiles: boolean("show_hidden_files").notNull().default(false),
+  language: text("language").notNull().default("en"), // en, pl
+  accentColor: text("accent_color").notNull().default("blue"), // blue, emerald, amber, rose
+  backgroundStyle: text("background_style").notNull().default("default"), // default, ocean, sunset, forest
+  globalShortcutEnabled: boolean("global_shortcut_enabled").notNull().default(false), // enable global shortcut (Windows+E, Ctrl+Alt+F, etc)
 });
 
 export const favorites = pgTable("favorites", {

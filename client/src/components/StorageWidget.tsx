@@ -1,6 +1,10 @@
 import { useDrives } from "@/hooks/use-drives";
 import { HardDrive, AlertCircle } from "lucide-react";
 
+function formatGB(bytes: number): string {
+  return (bytes / 1_000_000_000).toFixed(1);
+}
+
 export function StorageWidget() {
   const { data: drives, isLoading } = useDrives();
 
@@ -36,8 +40,8 @@ export function StorageWidget() {
         <div className={`h-full ${barColor} transition-all duration-300`} style={{ width: `${overallPercent}%` }} />
       </div>
       <div className="flex justify-between text-xs text-muted-foreground">
-        <span>{(totalUsed / (1024 ** 3)).toFixed(1)} GB used</span>
-        <span>{(totalAvailable / (1024 ** 3)).toFixed(1)} GB free</span>
+        <span>{formatGB(totalUsed)} GB used</span>
+        <span>{formatGB(totalAvailable)} GB free</span>
       </div>
       {overallPercent > 85 && (
         <div className="mt-2 flex items-center gap-2 p-2 bg-red-500/10 border border-red-500/30 rounded-lg">

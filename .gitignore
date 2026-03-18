@@ -4,3 +4,51 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Build outputs
+build/
+out/
+
+# Temp/Cache
+.cache/
+*.tmp
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# Electron
+electron-builder/
+*.asar
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Archives/Releases
+*.zip
+*.AppImage
+*.deb
+*.dmg
+*.exe
+*.msi
+npm-debug.log
+yarn-error.log
+
+# Project specific
+.local/
+ziD4Y10D/
+attached_assets/
+explorer.zip

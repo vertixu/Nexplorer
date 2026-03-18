@@ -30,12 +30,59 @@ const fileSystemResponseSchema = z.object({
   items: z.array(fileItemSchema),
 });
 
+const folderTreeNodeSchema: z.ZodType<{
+  name: string;
+  path: string;
+  children: Array<any>;
+  hasMoreChildren?: boolean;
+}> = z.lazy(() =>
+  z.object({
+    name: z.string(),
+    path: z.string(),
+    children: z.array(folderTreeNodeSchema),
+    hasMoreChildren: z.boolean().optional(),
+  }),
+);
+
+const folderTreeResponseSchema = z.object({
+  root: folderTreeNodeSchema,
+});
+
+const usageTreeNodeSchema: z.ZodType<{
+  name: string;
+  path: string;
+  kind: "file" | "directory";
+  size: number;
+  children: Array<any>;
+  hasMoreChildren?: boolean;
+}> = z.lazy(() =>
+  z.object({
+    name: z.string(),
+    path: z.string(),
+    kind: z.enum(["file", "directory"]),
+    size: z.number(),
+    children: z.array(usageTreeNodeSchema),
+    hasMoreChildren: z.boolean().optional(),
+  }),
+);
+
+const usageTreeResponseSchema = z.object({
+  root: usageTreeNodeSchema,
+});
+
 const driveSchema = z.object({
   name: z.string(),
   path: z.string(),
   size: z.number(),
   available: z.number(),
   use: z.number(),
+});
+
+const placesSchema = z.object({
+  home: z.string(),
+  desktop: z.string(),
+  documents: z.string(),
+  downloads: z.string(),
 });
 
 export const api = {
@@ -49,6 +96,15 @@ export const api = {
       },
     },
   },
+  places: {
+    get: {
+      method: "GET" as const,
+      path: "/api/places" as const,
+      responses: {
+        200: placesSchema,
+      },
+    },
+  },
   files: {
     list: {
       method: "GET" as const,
@@ -58,6 +114,35 @@ export const api = {
       }).optional(),
       responses: {
         200: fileSystemResponseSchema,
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+        500: errorSchemas.internal,
+      },
+    },
+    tree: {
+      method: "GET" as const,
+      path: "/api/files/tree" as const,
+      input: z.object({
+        path: z.string().optional(),
+        depth: z.number().int().min(1).max(8).optional(),
+      }).optional(),
+      responses: {
+        200: folderTreeResponseSchema,
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+        500: errorSchemas.internal,
+      },
+    },
+    usageTree: {
+      method: "GET" as const,
+      path: "/api/files/usage-tree" as const,
+      input: z.object({
+        path: z.string().optional(),
+        depth: z.number().int().min(1).max(8).optional(),
+        showHidden: z.boolean().optional(),
+      }).optional(),
+      responses: {
+        200: usageTreeResponseSchema,
         400: errorSchemas.validation,
         404: errorSchemas.notFound,
         500: errorSchemas.internal,
@@ -86,6 +171,33 @@ export const api = {
       responses: {
         201: z.object({ success: z.boolean() }),
         400: errorSchemas.validation,
+        500: errorSchemas.internal,
+      },
+    },
+    rename: {
+      method: "POST" as const,
+      path: "/api/files/rename" as const,
+      input: z.object({
+        path: z.string(),
+        newName: z.string().min(1),
+      }),
+      responses: {
+        200: z.object({ newPath: z.string() }),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+        500: errorSchemas.internal,
+      },
+    },
+    duplicate: {
+      method: "POST" as const,
+      path: "/api/files/duplicate" as const,
+      input: z.object({
+        path: z.string(),
+      }),
+      responses: {
+        200: z.object({ newPath: z.string() }),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
         500: errorSchemas.internal,
       },
     },
@@ -163,4 +275,9 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 
 export type FileItem = z.infer<typeof fileItemSchema>;
 export type FileSystemResponse = z.infer<typeof fileSystemResponseSchema>;
+export type FolderTreeNode = z.infer<typeof folderTreeNodeSchema>;
+export type FolderTreeResponse = z.infer<typeof folderTreeResponseSchema>;
+export type UsageTreeNode = z.infer<typeof usageTreeNodeSchema>;
+export type UsageTreeResponse = z.infer<typeof usageTreeResponseSchema>;
 export type Drive = z.infer<typeof driveSchema>;
+export type Places = z.infer<typeof placesSchema>;

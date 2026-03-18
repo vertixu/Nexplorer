@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Explorer from "@/pages/Explorer";
+import { DownloadSaveOverlay } from "@/components/DownloadSaveOverlay";
 
 function Router() {
   return (
@@ -23,6 +24,7 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
+        <DownloadSaveOverlay />
       </TooltipProvider>
     </QueryClientProvider>
   );

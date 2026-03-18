@@ -41,6 +41,11 @@ export function useUpdateSettings() {
       } else {
         root.classList.remove('dark');
       }
+
+      // Apply document language immediately
+      root.setAttribute('lang', newSettings.language || 'en');
+      root.setAttribute('data-accent', newSettings.accentColor || 'blue');
+      root.setAttribute('data-bg', newSettings.backgroundStyle || 'default');
     },
   });
 }

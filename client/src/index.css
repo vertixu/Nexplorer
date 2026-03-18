@@ -88,15 +88,106 @@
     --sidebar-accent: 216 34% 13%;
     --sidebar-accent-foreground: 213 31% 91%;
   }
+
+  :root[data-accent="blue"],
+  .dark[data-accent="blue"] {
+    --primary: 217 91% 60%;
+    --accent: 217 91% 60%;
+    --ring: 217 91% 60%;
+  }
+
+  :root[data-accent="emerald"],
+  .dark[data-accent="emerald"] {
+    --primary: 158 64% 45%;
+    --accent: 158 64% 45%;
+    --ring: 158 64% 45%;
+  }
+
+  :root[data-accent="amber"],
+  .dark[data-accent="amber"] {
+    --primary: 39 92% 50%;
+    --accent: 39 92% 50%;
+    --ring: 39 92% 50%;
+  }
+
+  :root[data-accent="rose"],
+  .dark[data-accent="rose"] {
+    --primary: 339 82% 52%;
+    --accent: 339 82% 52%;
+    --ring: 339 82% 52%;
+  }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+
+  button,
+  [role="button"],
+  .glass-sidebar,
+  .glass-card,
+  .glass-panel h1,
+  .glass-panel h2,
+  .glass-panel h3,
+  .glass-panel h4,
+  .glass-panel h5,
+  .glass-panel h6 {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  pre,
+  code {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
+    position: relative;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 15% 15%, hsl(var(--primary) / 0.14), transparent 45%),
+      radial-gradient(circle at 85% 22%, hsl(var(--accent) / 0.1), transparent 42%),
+      radial-gradient(circle at 52% 88%, hsl(var(--primary) / 0.08), transparent 48%);
+  }
+
+  :root[data-bg="ocean"] body::before,
+  .dark[data-bg="ocean"] body::before {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
+      radial-gradient(circle at 80% 24%, rgba(59, 130, 246, 0.18), transparent 42%),
+      radial-gradient(circle at 44% 83%, rgba(20, 184, 166, 0.14), transparent 50%);
+  }
+
+  :root[data-bg="sunset"] body::before,
+  .dark[data-bg="sunset"] body::before {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(251, 146, 60, 0.26), transparent 45%),
+      radial-gradient(circle at 80% 22%, rgba(244, 63, 94, 0.2), transparent 42%),
+      radial-gradient(circle at 52% 88%, rgba(249, 115, 22, 0.16), transparent 50%);
+  }
+
+  :root[data-bg="forest"] body::before,
+  .dark[data-bg="forest"] body::before {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(34, 197, 94, 0.22), transparent 45%),
+      radial-gradient(circle at 80% 24%, rgba(16, 185, 129, 0.18), transparent 42%),
+      radial-gradient(circle at 52% 88%, rgba(5, 150, 105, 0.16), transparent 52%);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
@@ -105,6 +196,24 @@
 }
 
 @layer utilities {
+  @keyframes archiveLoaderSlide {
+    0% {
+      transform: translateX(-140%);
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(460%);
+      opacity: 0.55;
+    }
+  }
+
+  .archive-loader-segment {
+    animation: archiveLoaderSlide 1.25s ease-in-out infinite;
+  }
+
   /* Elegant Glassmorphism effects */
   .glass-panel {
     @apply bg-background/80 backdrop-blur-xl border border-border/50 shadow-lg shadow-black/5;
