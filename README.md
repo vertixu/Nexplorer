@@ -19,7 +19,25 @@ A modern, lightweight file manager built with Electron, React, and TypeScript. F
 - Node.js 16+
 - npm or yarn
 
-### Build from Source
+### Quick Install (Recommended)
+
+```bash
+git clone https://github.com/vertixu/nexplorer.git
+cd nexplorer
+
+# Make install script executable (one-time)
+chmod +x install.sh
+
+# Run installation
+./install.sh
+```
+
+Then run the app with:
+```bash
+./run.sh
+```
+
+### Manual Build from Source
 
 ```bash
 git clone https://github.com/vertixu/nexplorer.git
@@ -41,12 +59,20 @@ npm run dist:desktop
 
 ## Development
 
+Quick start with script:
 ```bash
-# Run Electron in development mode
+chmod +x dev.sh
+./dev.sh
+```
+
+Or manually:
+```bash
 npm run dev        # In one terminal
 npm run desktop    # In another terminal
+```
 
-# Build and run
+Build and run:
+```bash
 npm run build
 npm run desktop
 ```
