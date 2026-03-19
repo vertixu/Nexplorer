@@ -42,6 +42,7 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     DESKTOP_FILE="$APPS_DIR/nexplorer.desktop"
     ICON_FILE="$ICONS_DIR/nexplorer.svg"
+    LEGACY_FILE="$APPS_DIR/elegant-explorer.desktop"
     
     # Copy icon
     if [ -f "$PROJECT_DIR/assets/icon.svg" ]; then
@@ -55,16 +56,23 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
 Version=1.0
 Type=Application
 Name=Nexplorer
-Comment=A modern file manager built with Electron, React and TypeScript
+Comment=Modern file manager
 Exec=$PROJECT_DIR/run.sh
 Icon=nexplorer
-Categories=Utility;FileManager;
+Categories=System;FileManager;Utility;
 StartupNotify=true
 Terminal=false
 MimeType=inode/directory;
+Keywords=file;manager;explorer;search;folder;
 EOF
     
     chmod +x "$DESKTOP_FILE"
+
+    # Remove old launcher name if present to avoid duplicate/confusing entries.
+    if [ -f "$LEGACY_FILE" ]; then
+        rm -f "$LEGACY_FILE"
+        echo "✅ Removed legacy launcher: $LEGACY_FILE"
+    fi
     
     # Update desktop database (if available)
     if command -v update-desktop-database &> /dev/null; then

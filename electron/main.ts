@@ -6,6 +6,20 @@ import { randomUUID } from "crypto";
 let serverProcess: ChildProcess | null = null;
 let mainWindow: BrowserWindow | null = null;
 
+// Single instance lock to prevent multiple app instances
+const shouldQuit = app.requestSingleInstanceLock();
+if (!shouldQuit) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+}
+
 type DownloadSaveRequest = {
   id: string;
   url: string;
@@ -182,11 +196,8 @@ function createWindow(serverPort: number): void {
     return { action: "deny" };
   });
 
-  win.once("ready-to-show", () => {
-    win.show();
-  });
-
   void win.loadURL(`http://127.0.0.1:${serverPort}`);
+  win.show();
 }
 
 app.whenReady().then(async () => {
